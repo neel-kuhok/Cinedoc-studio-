@@ -89,20 +89,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 </section>
 
 <section>
-<h2><span class="n">২.৫</span>AI বিশ্লেষণ — GLM-4.5 Flash (ফ্রি)</h2>
+<h2><span class="n">২.৫</span>AI বিশ্লেষণ — GLM / Llama (ফ্রি)</h2>
 <p class="sub">AI স্ক্রিপ্ট পড়ে বুঝবে — কোন সিন, ছবি, মিউজিক, সাউন্ড লাগবে। কী ছাড়া চললে আগের নিয়ম-ভিত্তিক বিশ্লেষণই ব্যবহার হবে।</p>
 <label>AI প্রোভাইডার</label>
 <select id="aiProvider">
-<option value="openrouter">OpenRouter — z-ai/glm-4.5-air:free (ফ্রি)</option>
+<option value="openrouter">OpenRouter — GLM-4.5 Air (ফ্রি)</option>
 <option value="zai">Z.AI — glm-4.5-flash (ফ্রি)</option>
+<option value="openrouter-llama">OpenRouter — Llama 3.3 70B (ফ্রি)</option>
+<option value="groq-llama">Groq — Llama 3.3 70B Versatile (ফ্রি)</option>
+<option value="ollama">Ollama Cloud — glm-5.3-flash (সার্ভার দিয়ে, কী ব্রাউজারে যায় না)</option>
+<option value="gemini">Gemini — gemini-2.5-flash (ফ্রি, Google AI Studio)</option>
 </select>
 <label>API কী (শুধু তোমার ব্রাউজারে থাকবে, কোথাও পাঠানো হবে না)</label>
 <div class="row">
-<input type="password" id="aiKey" placeholder="sk-or-v1-… অথবা Z.AI কী" style="flex:3">
+<input type="password" id="aiKey" placeholder="Gemini কী / sk-or-v1-… / Z.AI কী / Groq কী (gsk_…)" style="flex:3">
 <button class="ghost" onclick="toggleAiKey()" id="aiKeyShow">দেখাও</button>
 <button class="ghost" onclick="saveAiKey()">🔑 কী সেভ করো</button>
 </div>
-<div id="aiKeyInfo" class="sub">কী দেওয়া হয়নি — “AI দিয়ে বিশ্লেষণ করো” চাপলে নিয়ম-ভিত্তিক বিশ্লেষণ চলবে। কী পেতে: OpenRouter (openrouter.ai) বা Z.AI (z.ai) — ফ্রি অ্যাকাউন্টে ফ্রি কী পাওয়া যায়।</div>
+<div id="aiKeyInfo" class="sub">কী দেওয়া হয়নি — “AI দিয়ে বিশ্লেষণ করো” চাপলে নিয়ম-ভিত্তিক বিশ্লেষণ চলবে। কী পেতে: OpenRouter (openrouter.ai), Z.AI (z.ai) বা Groq (groq.com) — ফ্রি অ্যাকাউন্টে ফ্রি কী পাওয়া যায়।</div>
 <div class="row" style="margin-top:12px">
 <button onclick="aiAnalyze()">🤖 AI দিয়ে বিশ্লেষণ করো</button>
 <button class="ghost" onclick="analyzeScript()">নিয়ম দিয়ে বিশ্লেষণ করো</button>
@@ -286,7 +290,8 @@ function moveScene(i,d){const j=i+d;if(j<0||j>=S.scenes.length)return;const t=S.
 function regenOne(i){const sc=S.scenes[i];sc.visual=sc.visual.includes("পরিসংখ্যান")?"পরিসংখ্যান ইনফোগ্রাফিক — চার্ট + কাউন্টার":"সিনেমাটিক ইলাস্ট্রেশন + কাইনেটিক টাইপোগ্রাফি";sc.camera=sc.camera==="ধীর পুশ-ইন"?"ধীর প্যান":"ধীর পুশ-ইন";renderScenes()}
 
 
-/* ---- AI বিশ্লেষণ: GLM-4.5 Flash (ফ্রি) ---- */
+/* ---- AI বিশ্লেষণ: GLM-4.5 Flash / Llama 3.3 70B (ফ্রি) ---- */
+function aiModelName(){const p=$("aiProvider").value;return p==="gemini"?"Gemini 2.5 Flash (Google, ফ্রি)":p==="ollama"?"glm-5.3-flash (Ollama Cloud)":p==="openrouter-llama"?"Llama 3.3 70B (OpenRouter, ফ্রি)":p==="groq-llama"?"Llama 3.3 70B (Groq, ফ্রি)":p==="zai"?"GLM-4.5 Flash (Z.AI, ফ্রি)":"GLM-4.5 Air (OpenRouter, ফ্রি)"}
 function loadAiKey(){try{const k=localStorage.getItem("cinedoc-ai-key");const pr=localStorage.getItem("cinedoc-ai-provider");if(k){S.aiKey=k;$("aiKey").value=k;$("aiKeyInfo").textContent="✅ কী সেভ আছে (শুধু এই ব্রাউজারে)।"}if(pr){S.aiProvider=pr;$("aiProvider").value=pr}}catch(e){}}
 function toggleAiKey(){const el=$("aiKey");el.type=el.type==="password"?"text":"password";$("aiKeyShow").textContent=el.type==="password"?"দেখাও":"লুকাও"}
 function saveAiKey(){const k=$("aiKey").value.trim();S.aiKey=k;S.aiProvider=$("aiProvider").value;try{localStorage.setItem("cinedoc-ai-key",k);localStorage.setItem("cinedoc-ai-provider",S.aiProvider)}catch(e){}$("aiKeyInfo").textContent=k?"✅ কী সেভ হয়েছে — শুধু তোমার ব্রাউজারে থাকে, API কল ছাড়া কোথাও পাঠানো হয় না।":"কী মোছা হয়েছে।";alert(k?"✅ API কী সেভ হয়েছে":"কী মোছা হয়েছে")}
@@ -299,23 +304,55 @@ function extractJson(text){
 }
 async function callAiModel(prompt){
   const provider=$("aiProvider").value;
+  if(provider==="ollama"){
+    // Key never goes to the browser: the local server (server.js) calls Ollama Cloud.
+    const r=await fetch("/api/ollama-chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||("Ollama সার্ভার এরর: "+r.status));
+    return j.reply;
+  }
+  if(provider==="gemini"){
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(S.aiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3}})});
+    if(!r.ok)throw new Error("Gemini এরর: "+r.status);
+    const j=await r.json();return j.candidates[0].content.parts.map(p=>p.text||"").join("");
+  }
   if(provider==="zai"){
     const r=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.aiKey},body:JSON.stringify({model:"glm-4.5-flash",messages:[{role:"user",content:prompt}],temperature:0.3})});
     if(!r.ok)throw new Error("Z.AI এরর: "+r.status);
     const j=await r.json();return j.choices[0].message.content;
   }
-  const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.aiKey,"HTTP-Referer":"https://neel-kuhok.github.io/Cinedoc-studio-/","X-Title":"CineDoc Studio"},body:JSON.stringify({model:"z-ai/glm-4.5-air:free",messages:[{role:"user",content:prompt}],temperature:0.3})});
+  if(provider==="groq-llama"){
+    const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.aiKey},body:JSON.stringify({model:"llama-3.3-70b-versatile",messages:[{role:"user",content:prompt}],temperature:0.3})});
+    if(!r.ok)throw new Error("Groq এরর: "+r.status);
+    const j=await r.json();return j.choices[0].message.content;
+  }
+  const model=provider==="openrouter-llama"?"meta-llama/llama-3.3-70b-instruct:free":"z-ai/glm-4.5-air:free";
+  const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.aiKey,"HTTP-Referer":"https://neel-kuhok.github.io/Cinedoc-studio-/","X-Title":"CineDoc Studio"},body:JSON.stringify({model:model,messages:[{role:"user",content:prompt}],temperature:0.3})});
   if(!r.ok)throw new Error("OpenRouter এরর: "+r.status);
   const j=await r.json();return j.choices[0].message.content;
 }
 async function aiAnalyze(){
   const script=$("script").value.trim();if(!script){alert("আগে স্ক্রিপ্ট দাও");return}
   loadAiKey();
-  if(!S.aiKey){
-    $("aiStatus").innerHTML='<div class="warn">⚠️ API কী দেওয়া হয়নি — তাই AI ছাড়া নিয়ম-ভিত্তিক বিশ্লেষণ চলছে। ফ্রি কী পেতে OpenRouter বা Z.AI-তে ফ্রি অ্যাকাউন্ট খোলো।</div>';
+  if(!S.aiKey && $("aiProvider").value!=="ollama"){
+    $("aiStatus").innerHTML='<div class="warn">⚠️ API কী দেওয়া হয়নি — তাই AI ছাড়া নিয়ম-ভিত্তিক বিশ্লেষণ চলছে। ফ্রি কী পেতে OpenRouter, Z.AI বা Groq-এ ফ্রি অ্যাকাউন্ট খোলো।</div>';
     analyzeScript();return;
   }
-  $("aiStatus").textContent="🤖 AI স্ক্রিপ্ট পড়ছে… (GLM-4.5 Flash)";
+  if($("aiProvider").value==="ollama"){
+    $("aiStatus").textContent="🤖 AI স্ক্রিপ্ট পড়ছে… (glm-5.3-flash, Ollama Cloud — কী সার্ভারে আছে)";
+    try{
+      const raw=await callAiModel(aiPrompt(script));
+      const data=extractJson(raw);
+      if(!data.scenes||!data.scenes.length)throw new Error("AI কোনো সিন দেয়নি");
+      applyAiPlan(data,script);
+      $("aiStatus").innerHTML='<div class="note">✅ AI বিশ্লেষণ হয়েছে — '+data.scenes.length+'টি সিন, '+(data.statistics?data.statistics.length:0)+'টি পরিসংখ্যান (শুধু স্ক্রিপ্ট থেকে)। নিচে অ্যাসেট অনুমোদন করো, তারপর একবারেই ডাউনলোড হবে।</div>';
+    }catch(e){
+      $("aiStatus").innerHTML='<div class="warn">⚠️ Ollama কল ব্যর্থ হয়েছে: '+esc(e.message)+' — সার্ভার চলছে কিনা (node --env-file=.env server.js) আর .env-এ OLLAMA_API_KEY আছে কিনা দেখো। নিয়ম-ভিত্তিক বিশ্লেষণে ফিরে যাওয়া হচ্ছে।</div>';
+      analyzeScript();
+    }
+    return;
+  }
+  $("aiStatus").textContent="🤖 AI স্ক্রিপ্ট পড়ছে… ("+aiModelName()+")";
   try{
     const raw=await callAiModel(aiPrompt(script));
     const data=extractJson(raw);
@@ -341,7 +378,7 @@ function applyAiPlan(data,script){
   // AI analysis table
   const stats=(data.statistics||[]);
   $("analysis").innerHTML=`<table>
-  <tr><th>অংশ</th><th>বিবরণ (AI — GLM-4.5 Flash)</th></tr>
+  <tr><th>অংশ</th><th>বিবরণ (AI — ${aiModelName()})</th></tr>
   <tr><td>🎯 সিন</td><td>${data.scenes.length}টি সিন বানানো হয়েছে</td></tr>
   <tr><td>🔢 পরিসংখ্যান (শুধু স্ক্রিপ্ট থেকে)</td><td>${stats.length?stats.map(esc).join(", "):'<b>ডেটা পাওয়া যায়নি</b> — স্ক্রিপ্টে কোনো সংখ্যা নেই, তাই কোনো সংখ্যা বানানো হয়নি'}</td></tr>
   <tr><td>📖 স্টোরিবোর্ড</td><td>${esc(data.storyboard||"—")}</td></tr>
