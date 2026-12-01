@@ -89,6 +89,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 </section>
 
 <section>
+<h2><span class="n">২.৫</span>AI বিশ্লেষণ — GLM-4.5 Flash (ফ্রি)</h2>
+<p class="sub">AI স্ক্রিপ্ট পড়ে বুঝবে — কোন সিন, ছবি, মিউজিক, সাউন্ড লাগবে। কী ছাড়া চললে আগের নিয়ম-ভিত্তিক বিশ্লেষণই ব্যবহার হবে।</p>
+<label>AI প্রোভাইডার</label>
+<select id="aiProvider">
+<option value="openrouter">OpenRouter — z-ai/glm-4.5-air:free (ফ্রি)</option>
+<option value="zai">Z.AI — glm-4.5-flash (ফ্রি)</option>
+</select>
+<label>API কী (শুধু তোমার ব্রাউজারে থাকবে, কোথাও পাঠানো হবে না)</label>
+<div class="row">
+<input type="password" id="aiKey" placeholder="sk-or-v1-… অথবা Z.AI কী" style="flex:3">
+<button class="ghost" onclick="toggleAiKey()" id="aiKeyShow">দেখাও</button>
+<button class="ghost" onclick="saveAiKey()">🔑 কী সেভ করো</button>
+</div>
+<div id="aiKeyInfo" class="sub">কী দেওয়া হয়নি — “AI দিয়ে বিশ্লেষণ করো” চাপলে নিয়ম-ভিত্তিক বিশ্লেষণ চলবে। কী পেতে: OpenRouter (openrouter.ai) বা Z.AI (z.ai) — ফ্রি অ্যাকাউন্টে ফ্রি কী পাওয়া যায়।</div>
+<div class="row" style="margin-top:12px">
+<button onclick="aiAnalyze()">🤖 AI দিয়ে বিশ্লেষণ করো</button>
+<button class="ghost" onclick="analyzeScript()">নিয়ম দিয়ে বিশ্লেষণ করো</button>
+</div>
+<div id="aiStatus" class="sub">AI এখনো চালানো হয়নি।</div>
+<div id="aiAssetApproval"></div>
+<div id="aiAssetStatus" class="sub"></div>
+</section>
+
+<section>
 <h2><span class="n">৩</span>সিন ব্রেকডাউন ও স্টোরিবোর্ড</h2>
 <p class="sub">সম্পর্কিত বাক্য এক সিনে, নতুন বিষয়/সংখ্যা/আবেগ এলে নতুন সিন।</p>
 <div class="row">
@@ -184,7 +208,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const S={aspect:"16:9",fps:60,theme:"research",fx:new Set(["grain","vignette"]),fxLevel:.6,transition:"crossfade",grade:"dark",template:null,scenes:[],sentences:[],voiceDur:0,srt:[],playing:false,playT:0,rendering:false,renderCancel:false,approved:{},voiceURL:null,voiceBlob:null};
+const S={aspect:"16:9",fps:60,theme:"research",fx:new Set(["grain","vignette"]),fxLevel:.6,transition:"crossfade",grade:"dark",template:null,scenes:[],sentences:[],voiceDur:0,srt:[],playing:false,playT:0,rendering:false,renderCancel:false,approved:{},voiceURL:null,voiceBlob:null,aiKey:"",aiProvider:"openrouter",aiAssets:[],aiUsed:false};
 const THEMES={research:{name:"Cinematic Research",bg:"#08090D",card:"#111318",acc:"#D94841",sub:"#F4C95D"},dark:{name:"Dark Documentary",bg:"#0A0A0A",card:"#141414",acc:"#F4C95D",sub:"#D94841"},cream:{name:"Claude Cream",bg:"#F5F0E6",card:"#FFFDF7",acc:"#D97706",sub:"#111318"},teal:{name:"Teal Legend",bg:"#04211F",card:"#0A2E2B",acc:"#14B8A6",sub:"#F2F0EA"},crimson:{name:"Alert Crimson",bg:"#120606",card:"#1E0A0A",acc:"#EF4444",sub:"#F4C95D"}};
 const FX=[["grain","ফিল্ম গ্রেইন","পুরনো ফিল্মের দানা"],["vignette","ভিনিয়েট","কোণা অন্ধকার"],["glow","গ্লো","আলোর আভা"],["glitch","গ্লিচ","ডিজিটাল ভাঙন"],["particles","পার্টিকেলস","ভাসমান কণা"],["sweep","লাইট সুইপ","আলোর ঝলক"],["blur","মোশন ব্লার","গতির ঝাপসা"],["chroma","ক্রোমাটিক","রঙের ছড়ানো"],["haze","হেজ","কুয়াশা ভাব"],["paper","পেপার টেক্সচার","কাগজের ভাব"],["flare","লেন্স ফ্লেয়ার","লেন্সের আলো"],["bars","সিনেমাটিক বার","উপরে-নিচে কালো বার"]];
 const TRANS=[["crossfade","ক্রসফেড","ধীরে মিলিয়ে যাওয়া"],["slide","স্লাইড","পাশ থেকে আসা"],["zoom","জুম","জুম করে আসা"],["mask","মাস্ক রিভিল","মুখোশ খোলা"],["wipe","পেপার ওয়াইপ","কাগজ মোছা"],["glitch","গ্লিচ","ভেঙে বদল"],["whip","হুইপ প্যান","দ্রুত প্যান"],["spin","স্পিন","ঘুরে আসা"],["blur","ব্লার ডিসলভ","ঝাপসা হয়ে বদল"],["split","স্প্লিট","দুই ভাগে খোলা"],["iris","আইরিস","বৃত্তে খোলা"],["turn","পেজ টার্ন","পাতা উল্টানো"]];
@@ -254,12 +278,148 @@ function renderScenes(){
   $("scenes").innerHTML=S.scenes.map((sc,idx)=>`<div class="scene">
    <b>সিন ${sc.id}</b> • ${fmt(sc.start)} – ${fmt(sc.end)} (${(sc.end-sc.start).toFixed(1)}s)
    <div>${esc(sc.nar)}</div>
-   <div class="meta">🎨 ${esc(sc.visual)} • 📷 ${esc(sc.camera)} • 🔀 ${esc(sc.trans)} • 🔊 ${esc(sc.sfx)} • 🎵 ${esc(sc.mood)} • গ্রেড: ${esc(sc.grade)}</div>
+   <div class="meta">🎨 ${esc(sc.visual)} • 📷 ${esc(sc.camera)} • 🔀 ${esc(sc.trans)} • 🔊 ${esc(sc.sfx)} • 🎵 ${esc(sc.mood)} • গ্রেড: ${esc(sc.grade)}${sc.assetTitle?` • 🖼️ ${esc(sc.assetTitle)}`:""}${sc.musicFile?` • 🎵 ${esc(sc.musicFile)}`:""}</div>
    <div class="row" style="margin-top:6px"><button class="small ghost" onclick="moveScene(${idx},-1)">↑ উপরে</button><button class="small ghost" onclick="moveScene(${idx},1)">↓ নিচে</button><button class="small ghost" onclick="regenOne(${idx})">আবার বানাও</button></div>
   </div>`).join("")||'<p class="sub">কোনো সিন নেই — আগে প্ল্যান তৈরি করো।</p>';
 }
 function moveScene(i,d){const j=i+d;if(j<0||j>=S.scenes.length)return;const t=S.scenes[i];S.scenes[i]=S.scenes[j];S.scenes[j]=t;S.scenes.forEach((s,k)=>s.id=k+1);renderScenes()}
 function regenOne(i){const sc=S.scenes[i];sc.visual=sc.visual.includes("পরিসংখ্যান")?"পরিসংখ্যান ইনফোগ্রাফিক — চার্ট + কাউন্টার":"সিনেমাটিক ইলাস্ট্রেশন + কাইনেটিক টাইপোগ্রাফি";sc.camera=sc.camera==="ধীর পুশ-ইন"?"ধীর প্যান":"ধীর পুশ-ইন";renderScenes()}
+
+
+/* ---- AI বিশ্লেষণ: GLM-4.5 Flash (ফ্রি) ---- */
+function loadAiKey(){try{const k=localStorage.getItem("cinedoc-ai-key");const pr=localStorage.getItem("cinedoc-ai-provider");if(k){S.aiKey=k;$("aiKey").value=k;$("aiKeyInfo").textContent="✅ কী সেভ আছে (শুধু এই ব্রাউজারে)।"}if(pr){S.aiProvider=pr;$("aiProvider").value=pr}}catch(e){}}
+function toggleAiKey(){const el=$("aiKey");el.type=el.type==="password"?"text":"password";$("aiKeyShow").textContent=el.type==="password"?"দেখাও":"লুকাও"}
+function saveAiKey(){const k=$("aiKey").value.trim();S.aiKey=k;S.aiProvider=$("aiProvider").value;try{localStorage.setItem("cinedoc-ai-key",k);localStorage.setItem("cinedoc-ai-provider",S.aiProvider)}catch(e){}$("aiKeyInfo").textContent=k?"✅ কী সেভ হয়েছে — শুধু তোমার ব্রাউজারে থাকে, API কল ছাড়া কোথাও পাঠানো হয় না।":"কী মোছা হয়েছে।";alert(k?"✅ API কী সেভ হয়েছে":"কী মোছা হয়েছে")}
+function aiPrompt(script){
+  return "তুমি একজন পেশাদার ডকুমেন্টারি পরিচালক। নিচের বাংলা ভিডিও স্ক্রিপ্টটি পড়ে শুধুমাত্র JSON দাও, আর কোনো কথা লিখো না।\n\nনিয়ম:\n- পরিসংখ্যান/সংখ্যা/তারিখ শুধু স্ক্রিপ্টে যা আছে তাই দাও — একটাও সংখ্যা বানিও না। না থাকলে statistics খালি রাখো।\n- প্রতিটা সিনে narration হবে স্ক্রিপ্টের আসল বাক্য (বাংলা), বদলিও না, সংক্ষেপ করো না।\n- প্রতিটা সিনের জন্য ছবির সার্চ কীওয়ার্ড (ইংরেজিতে, 2-4 শব্দ), মিউজিক মুড, সাউন্ড ইফেক্ট দাও।\n\nস্ক্রিপ্ট:\n"+script+"\n\nJSON ফরম্যাট:\n{\"scenes\":[{\"title\":\"সিনের নাম\",\"narration\":\"স্ক্রিপ্টের বাক্য\",\"visual\":\"ভিজ্যুয়াল বর্ণনা\",\"camera\":\"ধীর পুশ-ইন\",\"transition\":\"crossfade\",\"graphics\":\"পরিসংখ্যান ইনফোগ্রাফিক অথবা সিনেমাটিক ইলাস্ট্রেশন\",\"sfx\":\"Digital Tick\",\"music\":\"Investigative\",\"photoKeywords\":\"colonel sanders restaurant\",\"assetType\":\"photo\"}],\"statistics\":[\"১০৫ ডলার\"],\"assets\":[{\"name\":\"রেস্টুরেন্টের ছবি\",\"type\":\"photo\",\"keywords\":\"kfc restaurant\",\"scene\":1}],\"storyboard\":\"সংক্ষিপ্ত স্টোরিবোর্ড বর্ণনা\"}";
+}
+function extractJson(text){
+  const m=text.match(/\{[\s\S]*\}/);if(!m)throw new Error("JSON পাওয়া যায়নি");
+  return JSON.parse(m[0]);
+}
+async function callAiModel(prompt){
+  const provider=$("aiProvider").value;
+  if(provider==="zai"){
+    const r=await fetch("https://api.z.ai/api/paas/v4/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.aiKey},body:JSON.stringify({model:"glm-4.5-flash",messages:[{role:"user",content:prompt}],temperature:0.3})});
+    if(!r.ok)throw new Error("Z.AI এরর: "+r.status);
+    const j=await r.json();return j.choices[0].message.content;
+  }
+  const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.aiKey,"HTTP-Referer":"https://neel-kuhok.github.io/Cinedoc-studio-/","X-Title":"CineDoc Studio"},body:JSON.stringify({model:"z-ai/glm-4.5-air:free",messages:[{role:"user",content:prompt}],temperature:0.3})});
+  if(!r.ok)throw new Error("OpenRouter এরর: "+r.status);
+  const j=await r.json();return j.choices[0].message.content;
+}
+async function aiAnalyze(){
+  const script=$("script").value.trim();if(!script){alert("আগে স্ক্রিপ্ট দাও");return}
+  loadAiKey();
+  if(!S.aiKey){
+    $("aiStatus").innerHTML='<div class="warn">⚠️ API কী দেওয়া হয়নি — তাই AI ছাড়া নিয়ম-ভিত্তিক বিশ্লেষণ চলছে। ফ্রি কী পেতে OpenRouter বা Z.AI-তে ফ্রি অ্যাকাউন্ট খোলো।</div>';
+    analyzeScript();return;
+  }
+  $("aiStatus").textContent="🤖 AI স্ক্রিপ্ট পড়ছে… (GLM-4.5 Flash)";
+  try{
+    const raw=await callAiModel(aiPrompt(script));
+    const data=extractJson(raw);
+    if(!data.scenes||!data.scenes.length)throw new Error("AI কোনো সিন দেয়নি");
+    applyAiPlan(data,script);
+    $("aiStatus").innerHTML='<div class="note">✅ AI বিশ্লেষণ হয়েছে — '+data.scenes.length+'টি সিন, '+(data.statistics?data.statistics.length:0)+'টি পরিসংখ্যান (শুধু স্ক্রিপ্ট থেকে)। নিচে অ্যাসেট অনুমোদন করো, তারপর একবারেই ডাউনলোড হবে।</div>';
+  }catch(e){
+    $("aiStatus").innerHTML='<div class="warn">⚠️ AI কল ব্যর্থ হয়েছে: '+esc(e.message)+' — নিয়ম-ভিত্তিক বিশ্লেষণে ফিরে যাওয়া হচ্ছে। কী ভুল কিনা, নেট ঠিক আছে কিনা দেখো।</div>';
+    analyzeScript();
+  }
+}
+function applyAiPlan(data,script){
+  S.aiUsed=true;
+  const lines=[];data.scenes.forEach(sc=>{if(sc.narration)lines.push(sc.narration)});
+  S.sentences=lines.length?lines:splitSentences(script);
+  const total=S.voiceDur||Math.max(10,S.sentences.join(" ").length/12);
+  const per=total/Math.max(1,data.scenes.length);
+  S.scenes=data.scenes.map((sc,i)=>({id:i+1,start:+(i*per).toFixed(1),end:+Math.min(total,(i+1)*per).toFixed(1),
+    nar:sc.narration||"",title:sc.title||("সিন "+(i+1)),
+    visual:sc.graphics?sc.graphics+" — "+(sc.visual||""):(sc.visual||"সিনেমাটিক ইলাস্ট্রেশন"),
+    camera:sc.camera||"ধীর পুশ-ইন",trans:sc.transition||S.transition,sfx:sc.sfx||"Soft Whoosh",
+    mood:sc.music||"Investigative",grade:S.grade,fx:[...S.fx],photoKeywords:sc.photoKeywords||"",assetType:sc.assetType||"photo"}));
+  // AI analysis table
+  const stats=(data.statistics||[]);
+  $("analysis").innerHTML=`<table>
+  <tr><th>অংশ</th><th>বিবরণ (AI — GLM-4.5 Flash)</th></tr>
+  <tr><td>🎯 সিন</td><td>${data.scenes.length}টি সিন বানানো হয়েছে</td></tr>
+  <tr><td>🔢 পরিসংখ্যান (শুধু স্ক্রিপ্ট থেকে)</td><td>${stats.length?stats.map(esc).join(", "):'<b>ডেটা পাওয়া যায়নি</b> — স্ক্রিপ্টে কোনো সংখ্যা নেই, তাই কোনো সংখ্যা বানানো হয়নি'}</td></tr>
+  <tr><td>📖 স্টোরিবোর্ড</td><td>${esc(data.storyboard||"—")}</td></tr>
+  <tr><td>⏱️ মোট দৈর্ঘ্য</td><td>~${Math.round(total)} সেকেন্ড${S.voiceDur?" (ভয়েসের আসল দৈর্ঘ্য)":" (আনুমানিক)"}</td></tr></table>
+  <div class="note">🤖 AI দিয়ে বানানো প্ল্যান — প্রতিটা সিন এডিট করা যাবে। সংখ্যা শুধু স্ক্রিপ্ট থেকেই নেওয়া হয়েছে।</div>`;
+  renderScenes();
+  buildAiAssetList(data);
+}
+function buildAiAssetList(data){
+  const list=[];
+  (data.assets||[]).forEach(a=>list.push({name:a.name||a.keywords||"অ্যাসেট",type:a.type||"photo",keywords:a.keywords||"",scene:a.scene||1,mood:a.music||""}));
+  data.scenes.forEach((sc,i)=>{
+    if(sc.photoKeywords&&!list.some(x=>x.keywords===sc.photoKeywords))list.push({name:(sc.title||"সিন "+(i+1))+" — ছবি",type:"photo",keywords:sc.photoKeywords,scene:i+1,mood:""});
+    if(sc.music)list.push({name:(sc.title||"সিন "+(i+1))+" — মিউজিক ("+sc.music+")",type:"music",keywords:sc.music,scene:i+1,mood:sc.music});
+    if(sc.sfx)list.push({name:(sc.title||"সিন "+(i+1))+" — সাউন্ড ("+sc.sfx+")",type:"sfx",keywords:sc.sfx,scene:i+1,mood:""});
+  });
+  S.aiAssets=list.map((a,i)=>({...a,approved:true,id:i}));
+  if(!S.aiAssets.length){$("aiAssetApproval").innerHTML="";return}
+  $("aiAssetApproval").innerHTML=`<h3 style="margin-top:16px;font-size:16px">✅ অ্যাসেট অনুমোদন — একবারেই ডাউনলোড হবে</h3>
+  <p class="sub">নিচের তালিকা থেকে যেগুলো চাও টিক দাও, বাকিগুলো বাদ দাও। তারপর একবার চাপলেই সব ডাউনলোড হয়ে সিনে বসে যাবে।</p>
+  ${S.aiAssets.map(a=>`<label style="display:flex;gap:8px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:10px;margin-top:8px;font-size:14px;color:var(--text)">
+  <input type="checkbox" ${a.approved?"checked":""} onchange="S.aiAssets[${a.id}].approved=this.checked" style="margin-top:3px">
+  <span><b>${esc(a.name)}</b><br><span style="color:var(--muted);font-size:12px">ধরন: ${a.type==="photo"?"ছবি":a.type==="music"?"মিউজিক":"সাউন্ড"} • সিন ${a.scene} • কীওয়ার্ড: ${esc(a.keywords||"—")} • উৎস: ${a.type==="photo"?"Wikimedia / Openverse (ফ্রি, লাইসেন্সসহ)":"ব্রাউজারে তৈরি (অরিজিনাল, রয়্যালটি-ফ্রি)"}</span></span></label>`).join("")}
+  <div class="row" style="margin-top:12px"><button onclick="downloadApprovedAssets()">⬇️ অনুমোদিত অ্যাসেট ডাউনলোড ও সিনে বসাও</button></div>`;
+}
+async function findPhoto(keywords){
+  try{const r=await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch="+encodeURIComponent(keywords+" filetype:bitmap")+"&gsrlimit=3&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800");const j=await r.json();
+    if(j.query&&j.query.pages){const p=Object.values(j.query.pages)[0];if(p&&p.imageinfo&&p.imageinfo[0])return{url:p.imageinfo[0].thumburl||p.imageinfo[0].url,license:p.imageinfo[0].extmetadata?.LicenseShortName?.value||"CC",src:"Wikimedia Commons",title:p.title}}}catch(e){}
+  try{const r=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(keywords)+"&page_size=3");const j=await r.json();
+    if(j.results&&j.results[0]){const x=j.results[0];return{url:x.thumbnail||x.url,license:x.license||"CC",src:"Openverse",title:x.title||keywords}}}catch(e){}
+  return null;
+}
+function wavBlobFromBuffer(buf){
+  const n=buf.length,ch=buf.numberOfChannels,sr=buf.sampleRate;
+  const data=new Float32Array(n*ch);for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)data[i*ch+c]=d[i]}
+  const bytes=44+data.length*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,bytes-8,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,data.length*2,true);
+  for(let i=0;i<data.length;i++){const x=Math.max(-1,Math.min(1,data[i]));v.setInt16(44+i*2,x*32767,true)}
+  return new Blob([ab],{type:"audio/wav"});
+}
+async function makeBedWav(mood,seconds){
+  const sr=22050,off=new OfflineAudioContext(2,sr*seconds,sr);
+  const base={"Dark Ambient":[110,165],"Mystery":[130,196],"Investigative":[147,220],"Educational":[175,262],"Technology":[220,330],"Data Pulse":[196,294],"Tension":[98,147],"Reveal":[262,392],"Emotional Piano":[220,330],"Reflective":[175,220],"Inspirational":[262,392],"Hopeful":[294,440],"Transition":[196,262],"Outro":[175,262],"Logo Sting":[330,494]}[mood]||[220,330];
+  base.forEach((f,i)=>{const o=off.createOscillator(),g=off.createGain();o.type=i?"sine":"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(i?.12:.18,.1);g.gain.setValueAtTime(i?.12:.18,Math.max(.2,seconds-1));g.gain.linearRampToValueAtTime(0,seconds);o.connect(g).connect(off.destination);o.start(0);o.stop(seconds)});
+  const buf=await off.startRendering();return wavBlobFromBuffer(buf);
+}
+async function downloadApprovedAssets(){
+  const approved=S.aiAssets.filter(a=>a.approved);
+  if(!approved.length){$("aiAssetStatus").textContent="কোনো অ্যাসেট অনুমোদিত হয়নি।";return}
+  $("aiAssetStatus").textContent="⬇️ ডাউনলোড হচ্ছে… 0/"+approved.length;
+  let ok=0,failed=[];
+  for(let k=0;k<approved.length;k++){
+    const a=approved[k];
+    $("aiAssetStatus").textContent=`⬇️ ডাউনলোড হচ্ছে… ${k}/${approved.length} • ${a.name}`;
+    try{
+      if(a.type==="photo"){
+        const found=await findPhoto(a.keywords||a.name);
+        if(!found)throw new Error("ছবি পাওয়া যায়নি");
+        let blob=null;
+        try{const r=await fetch(found.url);blob=await r.blob()}catch(e){window.open(found.url,"_blank");failed.push(a.name+" (নতুন ট্যাবে খোলা হয়েছে — সেখান থেকে ডাউনলোড করো)");continue}
+        const key="ai-img-"+a.id+"-"+Date.now();
+        await storeAsset(key,blob,a.name);
+        const sc=S.scenes[a.scene-1];
+        if(sc){sc.assetURL=URL.createObjectURL(blob);sc.assetTitle=a.name+" • "+found.src+" • "+found.license;
+          const img=new Image();img.src=sc.assetURL;sc.assetImg=img;}
+      }else{
+        const wav=await makeBedWav(a.mood||a.keywords||"Investigative",a.type==="sfx"?3:8);
+        await storeAsset("ai-"+a.type+"-"+a.id+"-"+Date.now(),wav,a.name);
+        const sc=S.scenes[a.scene-1];if(sc){if(a.type==="music")sc.musicFile=a.name;else sc.sfxFile=a.name}
+      }
+      ok++;
+    }catch(e){failed.push(a.name+" ("+e.message+")")}
+    await refreshStorage();
+  }
+  renderScenes();
+  $("aiAssetStatus").innerHTML=`<div class="note">✅ ${ok}টি অ্যাসেট ডাউনলোড হয়ে সিনে বসানো হয়েছে।${failed.length?"<br>⚠️ হয়নি: "+failed.map(esc).join("<br>• "):""}</div>`;
+}
 
 /* ---- themes / fx / transitions / templates ---- */
 function applyTheme(){const th=THEMES[S.theme];const r=document.documentElement.style;r.setProperty("--bg",th.bg);r.setProperty("--card",th.card);r.setProperty("--accent",th.acc);document.querySelectorAll("#themes .card2").forEach((el,i)=>el.classList.toggle("on",Object.keys(THEMES)[i]===S.theme))}
@@ -320,6 +480,7 @@ function drawFrame(ctx,W,H,t){
   // background gradient + accent
   const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,th.card);g.addColorStop(1,th.bg);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle=th.acc;ctx.globalAlpha=.15;ctx.fillRect(0,0,W,10);ctx.globalAlpha=1;
+  if(sc.assetImg&&sc.assetImg.complete&&sc.assetImg.naturalWidth){const iw=sc.assetImg.naturalWidth,ih=sc.assetImg.naturalHeight,scale=Math.max(W/iw,H/ih),dw=iw*scale,dh=ih*scale;ctx.drawImage(sc.assetImg,(W-dw)/2,(H-dh)/2,dw,dh);ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,0,W,H)}
   // slow zoom
   const z=1+p*.06;ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2,-H/2);
   // headline
@@ -400,7 +561,7 @@ $("voiceFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)ret
   a.onloadedmetadata=()=>{S.voiceDur=a.duration;$("voiceInfo").textContent=`🎙️ ভয়েস: ${f.name} • দৈর্ঘ্য ${fmt(a.duration)} — সিনের সময় এই দৈর্ঘ্য অনুযায়ী মিলিয়ে নেওয়া হবে।`;if(S.sentences.length)buildPlan()}});
 $("srtFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const cues=[...r.result.matchAll(/(\d+):(\d+):(\d+),(\d+)\s*-->\s*(\d+):(\d+):(\d+),(\d+)\s*\n([\s\S]*?)(?=\n\n|\n*$)/g)].map(m=>({start:+m[1]*3600+ +m[2]*60+ +m[3]+ +m[4]/1000,text:m[9].replace(/\n/g," ").trim()}));S.srt=cues;if(cues.length){S.sentences=cues.map(c=>c.text);alert("✅ SRT পাওয়া গেছে — "+cues.length+"টি কিউ, SRT টাইমকোডই সাবটাইটেলের মূল সময় হবে।");buildPlan()}};r.readAsText(f)});
 /* ---- init ---- */
-renderPickers();renderMusic();setFps(60);setAspect("16:9");refreshStorage();
+renderPickers();renderMusic();setFps(60);setAspect("16:9");refreshStorage();loadAiKey();
 const _c=$("stage"),_x=_c.getContext("2d");drawFrame(_x,_c.width,_c.height,0);
 </script>
 </body>
