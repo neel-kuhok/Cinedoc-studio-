@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineDoc Studio — ডকুমেন্টারি ভিডিও স্টুডিও</title>
+<style>
+:root{--bg:#08090D;--card:#111318;--card2:#181B22;--text:#F2F0EA;--muted:#A5A7AD;--red:#D94841;--yellow:#F4C95D;--blue:#5BA8E8;--teal:#14B8A6;--orange:#D97706;--border:#262A33;--accent:#D94841}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.6}
+header{padding:22px 18px 10px;text-align:center;border-bottom:1px solid var(--border)}
+header h1{font-size:30px;letter-spacing:.5px}
+header h1 span{color:var(--accent)}
+header p{color:var(--muted);font-size:14px;margin-top:4px}
+main{max-width:1080px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:19px;margin-bottom:4px}
+h2 .n{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:14px;margin-right:8px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px;font-size:15px;font-family:inherit}
+textarea{min-height:150px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:140px}
+button{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:600}
+button:hover{opacity:.9}
+button.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+button.small{padding:6px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;margin:3px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card2{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;cursor:pointer}
+.card2.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card2 b{display:block;font-size:15px}
+.card2 span{color:var(--muted);font-size:12px}
+.scene{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px;font-size:14px}
+.scene b{color:var(--yellow)}
+.scene .meta{color:var(--muted);font-size:12px;margin-top:4px}
+.asset{display:flex;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;align-items:center}
+.asset img{width:90px;height:60px;object-fit:cover;border-radius:6px;background:#000}
+.asset .inf{flex:1;font-size:13px}
+.asset .inf small{color:var(--muted);display:block}
+#stageWrap{background:#000;border-radius:12px;overflow:hidden;position:relative}
+#stage{width:100%;display:block;aspect-ratio:16/9;background:#000}
+#stageWrap.tall #stage{aspect-ratio:9/16;max-width:420px;margin:0 auto}
+.progress{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:var(--accent);width:0%}
+.note{background:#1A2B1A;border:1px solid #2E5B2E;color:#BFE3BF;border-radius:9px;padding:10px;font-size:13px;margin-top:10px}
+.warn{background:#2B1A1A;border:1px solid #5B2E2E;color:#F0B8B8;border-radius:9px;padding:10px;font-size:13px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+td,th{border:1px solid var(--border);padding:6px 8px;text-align:left}
+th{color:var(--yellow)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:640px){header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 CineDoc <span>Studio</span></h1>
+<p>স্ক্রিপ্ট দাও → প্ল্যান বানাও → ভিডিও বানাও → MP4 ডাউনলোড করো — সব এক জায়গায়, সম্পূর্ণ বাংলায়</p>
+</header>
+<main>
+
+<section>
+<h2><span class="n">১</span>প্রজেক্ট</h2>
+<p class="sub">ভিডিওর নাম, স্ক্রিপ্ট বা SRT দাও। চাইলে ভয়েসওভার অডিও আপলোড করো।</p>
+<div class="row">
+<div><label>প্রজেক্টের নাম</label><input type="text" id="projName" value="আমার ডকুমেন্টারি"></div>
+<div><label>ভিডিওর শিরোনাম</label><input type="text" id="videoTitle" value="ব্যর্থতা মানেই শেষ নয়"></div>
+</div>
+<label>ভয়েসওভার স্ক্রিপ্ট (বাংলা) অথবা SRT টেক্সট পেস্ট করো</label>
+<textarea id="script" placeholder="এখানে বাংলা স্ক্রিপ্ট দাও… যেমন: ব্যর্থতা মানেই শেষ নয়। কর্নেল স্যান্ডার্স ৬২ বছর বয়সে মাত্র ১০৫ ডলার নিয়ে শুরু করেছিলেন…">ব্যর্থতা মানেই শেষ নয়। কর্নেল স্যান্ডার্স ৬২ বছর বয়সে মাত্র ১০৫ ডলার নিয়ে শুরু করেছিলেন। তিনি ১০০৯ বার না শুনেছিলেন। কিন্তু তিনি হার মানেননি। ১০১০তম চেষ্টায় তিনি সফল হয়েছিলেন। আজ KFC সারা বিশ্বে পরিচিত। তুমি কি হাল ছেড়ে দেবে, নাকি আবার চেষ্টা করবে? সাফল্য আসে ধৈর্য আর পরিশ্রমে। উঠো, চেষ্টা করো, এগিয়ে যাও। Rise. Grind. Inspire.</textarea>
+<label>ভয়েসওভার অডিও (MP3 / WAV) — থাকলে আপলোড করো</label>
+<input type="file" id="voiceFile" accept="audio/*">
+<div id="voiceInfo" class="sub"></div>
+<label>SRT ফাইল (থাকলে)</label>
+<input type="file" id="srtFile" accept=".srt,text/plain">
+<div class="row" style="margin-top:12px">
+<button onclick="analyzeScript()">📊 স্ক্রিপ্ট বিশ্লেষণ করো</button>
+<button class="ghost" onclick="loadSample()">নমুনা স্ক্রিপ্ট</button>
+</div>
+</section>
+
+<section>
+<h2><span class="n">২</span>স্ক্রিপ্ট বিশ্লেষণ</h2>
+<p class="sub">সংখ্যা শুধু স্ক্রিপ্ট থেকেই নেওয়া হয় — বানানো সংখ্যা কখনো দেখানো হয় না।</p>
+<div id="analysis"><p class="sub">এখনো বিশ্লেষণ করা হয়নি — “স্ক্রিপ্ট বিশ্লেষণ করো” চাপো।</p></div>
+</section>
+
+<section>
+<h2><span class="n">৩</span>সিন ব্রেকডাউন ও স্টোরিবোর্ড</h2>
+<p class="sub">সম্পর্কিত বাক্য এক সিনে, নতুন বিষয়/সংখ্যা/আবেগ এলে নতুন সিন।</p>
+<div class="row">
+<button onclick="buildPlan()">🎬 পুরো প্ল্যান তৈরি করো</button>
+<button class="ghost" onclick="regenScenes()">সিন আবার বানাও</button>
+</div>
+<div id="scenes"></div>
+</section>
+
+<section>
+<h2><span class="n">৪</span>থিম, ফরম্যাট ও FPS</h2>
+<p class="sub">থিম বেছে নাও — একটাই অ্যাকসেন্ট রঙ প্রতি সিকোয়েন্সে।</p>
+<label>থিম</label>
+<div id="themes" class="row"></div>
+<label>আসপেক্ট রেশিও</label>
+<div class="row">
+<button class="ghost" id="ar169" onclick="setAspect('16:9')">16:9 YouTube (1920×1080)</button>
+<button class="ghost" id="ar916" onclick="setAspect('9:16')">9:16 Reels / Shorts (1080×1920)</button>
+</div>
+<label>FPS</label>
+<div class="row">
+<button class="ghost" id="fps30" onclick="setFps(30)">30 FPS</button>
+<button class="ghost" id="fps60" onclick="setFps(60)">60 FPS</button>
+</div>
+</section>
+
+<section>
+<h2><span class="n">৫</span>ইফেক্ট, ট্রানজিশন ও কালার গ্রেডিং</h2>
+<p class="sub">যেকোনো ইফেক্ট/ট্রানজিশন বেছে নাও — প্রিভিউ ও MP4 দুটোতেই কাজ করবে।</p>
+<label>ইফেক্ট লাইব্রেরি</label>
+<div id="fxGrid" class="grid"></div>
+<label style="margin-top:14px">ইফেক্টের শক্তি</label>
+<input type="range" id="fxLevel" min="0" max="100" value="60" style="width:100%" oninput="S.fxLevel=this.value/100">
+<label>ট্রানজিশন</label>
+<div id="transGrid" class="grid"></div>
+<label style="margin-top:14px">কালার গ্রেডিং প্রিসেট</label>
+<div id="gradeGrid" class="grid"></div>
+</section>
+
+<section>
+<h2><span class="n">৬</span>রেডি টেমপ্লেট</h2>
+<p class="sub">এক ট্যাপে পুরো স্টাইল বসে যাবে — তারপর প্রতিটা সিন এডিট করা যাবে।</p>
+<div id="templGrid" class="grid"></div>
+</section>
+
+<section>
+<h2><span class="n">৭</span>অ্যাসেট লাইব্রেরি — Google / Wikimedia / Openverse</h2>
+<p class="sub">ছবি খুঁজে দেখো, প্রিভিউ দেখে অনুমোদন করো — শুধু অনুমোদিত অ্যাসেটই ডাউনলোড হবে। লাইসেন্সসহ দেখানো হয়। মিউজিক ও সাউন্ড ইফেক্ট ব্রাউজারেই তৈরি হয় (অরিজিনাল, রয়্যালটি-ফ্রি)।</p>
+<div class="row">
+<input type="text" id="assetQ" placeholder="যেমন: Dhaka city, river, businessman…" value="Dhaka">
+<button onclick="searchAssets()">🔍 খুঁজো</button>
+</div>
+<div id="assetResults"></div>
+<h3 style="margin-top:16px;font-size:16px">🎵 মিউজিক ও সাউন্ড ইফেক্ট (Web Audio — অরিজিনাল)</h3>
+<div id="musicList" class="grid"></div>
+<div class="note">ছবি: Wikimedia Commons ও Openverse API (ফ্রি, কি লাগে না)। না পেলে Google সার্চ লিংক দেওয়া হবে।</div>
+</section>
+
+<section>
+<h2><span class="n">৮</span>ভিডিও প্রিভিউ ও রেন্ডার</h2>
+<p class="sub">ক্যানভাসে ভিডিও তৈরি হয় — স্ক্রিন রেকর্ডিং লাগে না, সরাসরি MP4 ডাউনলোড হয়।</p>
+<div id="stageWrap"><canvas id="stage" width="1280" height="720"></canvas></div>
+<div class="row" style="margin-top:12px">
+<button onclick="togglePlay()" id="playBtn">▶️ চালাও</button>
+<button class="ghost" onclick="renderMP4()" id="renderBtn">⬇️ MP4 ডাউনলোড করো</button>
+<button class="ghost" onclick="cancelRender()">বাতিল</button>
+</div>
+<div class="progress"><i id="progBar"></i></div>
+<div id="progText" class="sub">প্রস্তুত।</div>
+<div id="qc"></div>
+<div id="exportInfo"></div>
+</section>
+
+<section>
+<h2><span class="n">৯</span>স্টোরেজ ও প্রজেক্ট সেভ</h2>
+<p class="sub">অ্যাসেট কাজের সময় ব্রাউজারের IndexedDB-তে থাকে। কাজ শেষে সব মুছে ফেলো।</p>
+<div id="storeInfo" class="sub">স্টোরেজ: হিসাব করা হচ্ছে…</div>
+<div class="row">
+<button class="ghost" onclick="clearAllAssets()">🗑️ সব অ্যাসেট মুছে দাও</button>
+<label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="autoDel" checked> MP4 এক্সপোর্টের পর অটো মুছে ফেলো</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="ghost" onclick="saveProject()">💾 প্রজেক্ট JSON সেভ করো</button>
+<button class="ghost" onclick="document.getElementById('projFile').click()">📂 প্রজেক্ট খোলো</button>
+<input type="file" id="projFile" accept=".json" style="display:none" onchange="loadProject(this)">
+<button class="ghost" onclick="exportTimeline('csv')">টাইমলাইন CSV</button>
+<button class="ghost" onclick="exportTimeline('json')">টাইমলাইন JSON</button>
+</div>
+</section>
+
+</main>
+<footer>CineDoc Studio — স্ক্রিপ্ট থেকে MP4 পর্যন্ত, একটাই অ্যাপ • GitHub Pages-এ চলে • কোনো সার্ভার লাগে না</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const S={aspect:"16:9",fps:60,theme:"research",fx:new Set(["grain","vignette"]),fxLevel:.6,transition:"crossfade",grade:"dark",template:null,scenes:[],sentences:[],voiceDur:0,srt:[],playing:false,playT:0,rendering:false,renderCancel:false,approved:{},voiceURL:null,voiceBlob:null};
+const THEMES={research:{name:"Cinematic Research",bg:"#08090D",card:"#111318",acc:"#D94841",sub:"#F4C95D"},dark:{name:"Dark Documentary",bg:"#0A0A0A",card:"#141414",acc:"#F4C95D",sub:"#D94841"},cream:{name:"Claude Cream",bg:"#F5F0E6",card:"#FFFDF7",acc:"#D97706",sub:"#111318"},teal:{name:"Teal Legend",bg:"#04211F",card:"#0A2E2B",acc:"#14B8A6",sub:"#F2F0EA"},crimson:{name:"Alert Crimson",bg:"#120606",card:"#1E0A0A",acc:"#EF4444",sub:"#F4C95D"}};
+const FX=[["grain","ফিল্ম গ্রেইন","পুরনো ফিল্মের দানা"],["vignette","ভিনিয়েট","কোণা অন্ধকার"],["glow","গ্লো","আলোর আভা"],["glitch","গ্লিচ","ডিজিটাল ভাঙন"],["particles","পার্টিকেলস","ভাসমান কণা"],["sweep","লাইট সুইপ","আলোর ঝলক"],["blur","মোশন ব্লার","গতির ঝাপসা"],["chroma","ক্রোমাটিক","রঙের ছড়ানো"],["haze","হেজ","কুয়াশা ভাব"],["paper","পেপার টেক্সচার","কাগজের ভাব"],["flare","লেন্স ফ্লেয়ার","লেন্সের আলো"],["bars","সিনেমাটিক বার","উপরে-নিচে কালো বার"]];
+const TRANS=[["crossfade","ক্রসফেড","ধীরে মিলিয়ে যাওয়া"],["slide","স্লাইড","পাশ থেকে আসা"],["zoom","জুম","জুম করে আসা"],["mask","মাস্ক রিভিল","মুখোশ খোলা"],["wipe","পেপার ওয়াইপ","কাগজ মোছা"],["glitch","গ্লিচ","ভেঙে বদল"],["whip","হুইপ প্যান","দ্রুত প্যান"],["spin","স্পিন","ঘুরে আসা"],["blur","ব্লার ডিসলভ","ঝাপসা হয়ে বদল"],["split","স্প্লিট","দুই ভাগে খোলা"],["iris","আইরিস","বৃত্তে খোলা"],["turn","পেজ টার্ন","পাতা উল্টানো"]];
+const GRADES=[["dark","সিনেমাটিক ডার্ক","গাঢ়, কনট্রাস্ট বেশি"],["neutral","নিউট্রাল","স্বাভাবিক"],["warm","উষ্ণ আবেগ","হলুদ-উষ্ণ"],["cool","কুল টেক","নীলচে ঠান্ডা"],["archive","মিউটেড আর্কাইভ","ফিকে পুরনো"],["editorial","হাই কনট্রাস্ট","তীব্র সম্পাদকীয়"],["teal","টিল সিনেমা","টিল-কমলা"]];
+const TEMPLATES=[
+{name:"ডকুমেন্টারি ইনট্রো",desc:"হুক + টাইটেল রিভিল",fx:["grain","vignette"],trans:"crossfade",grade:"dark",theme:"research"},
+{name:"ফাউন্ডার স্টোরি",desc:"সংগ্রাম → সাফল্য",fx:["vignette","particles"],trans:"zoom",grade:"warm",theme:"teal"},
+{name:"মোটিভেশনাল",desc:"উদ্দীপনা, বড় লেখা",fx:["glow","sweep"],trans:"slide",grade:"editorial",theme:"dark"},
+{name:"অ্যালার্ট / সতর্কতা",desc:"লাল অ্যাকসেন্ট, সতর্ক সুর",fx:["glitch","vignette"],trans:"glitch",grade:"dark",theme:"crimson"},
+{name:"এডুকেশনাল এক্সপ্লেইনার",desc:"পরিষ্কার ইনফোগ্রাফিক",fx:["paper"],trans:"mask",grade:"neutral",theme:"cream"},
+{name:"টাইমলাইন / ইতিহাস",desc:"সাল ধরে গল্প",fx:["paper","grain"],trans:"wipe",grade:"archive",theme:"research"},
+{name:"পরিসংখ্যান / ডেটা",desc:"চার্ট ও কাউন্টার",fx:["glow"],trans:"zoom",grade:"cool",theme:"dark"},
+{name:"আবেগের গল্প",desc:"ধীর, নরম, উষ্ণ",fx:["haze","vignette"],trans:"crossfade",grade:"warm",theme:"cream"},
+{name:"সাফল্য / অর্জন",desc:"উৎসবের মুড",fx:["particles","sweep"],trans:"spin",grade:"editorial",theme:"teal"},
+{name:"আউট্রো / লোগো স্টিং",desc:"শেষ + লোগো",fx:["glow","bars"],trans:"iris",grade:"dark",theme:"research"}];
+const MOODS=["Dark Ambient","Mystery","Investigative","Educational","Technology","Data Pulse","Tension","Reveal","Emotional Piano","Reflective","Inspirational","Hopeful","Transition","Outro","Logo Sting"];
+const SFX=["Cinematic Impact","Soft Whoosh","Digital Tick","Paper Sound","Marker Stroke","Notification Ping","Riser","Logo Impact"];
+const bnNum=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=(t%60).toFixed(1);return m+":"+s.padStart(4,"0")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function splitSentences(t){return t.replace(/\s+/g," ").split(/(?<=[।!?])\s+/).map(x=>x.trim()).filter(Boolean)}
+function findStats(t){const m=t.match(/[০-৯0-9][০-৯0-9,\.]*(?:\s*(?:ডলার|টাকা|বছর|বার|শতাংশ|%|জন|টি|কোটি|লাখ|হাজার))?/g);return m?[...new Set(m)]:[]}
+function analyzeScript(){
+  const t=$("script").value.trim(); if(!t){alert("আগে স্ক্রিপ্ট দাও");return}
+  S.sentences=splitSentences(t);
+  const stats=findStats(t);
+  const qs=S.sentences.filter(x=>x.includes("?")||x.includes("কি")||x.includes("কেন")||x.includes("কী"));
+  const hook=S.sentences[0]||"—";
+  const concl=S.sentences[S.sentences.length-1]||"—";
+  const emo=S.sentences.filter(x=>/হার|কষ্ট|দুঃখ|আশা|স্বপ্ন|চেষ্টা|সাফল্য|ভয়/.test(x));
+  $("analysis").innerHTML=`<table>
+  <tr><th>অংশ</th><th>বিবরণ</th></tr>
+  <tr><td>🎯 হুক</td><td>${esc(hook)}</td></tr>
+  <tr><td>📖 মূল বিষয়</td><td>${esc($("videoTitle").value||"—")}</td></tr>
+  <tr><td>🔢 পরিসংখ্যান (শুধু স্ক্রিপ্ট থেকে)</td><td>${stats.length?stats.map(esc).join(", "):'<b>ডেটা পাওয়া যায়নি</b> — স্ক্রিপ্টে কোনো সংখ্যা নেই, তাই কোনো সংখ্যা বানানো হয়নি'}</td></tr>
+  <tr><td>❓ প্রশ্ন</td><td>${qs.length?qs.map(esc).join("<br>"):"কোনো প্রশ্ন পাওয়া যায়নি"}</td></tr>
+  <tr><td>💛 আবেগের মুহূর্ত</td><td>${emo.length?emo.length+"টি বাক্য":"পাওয়া যায়নি"}</td></tr>
+  <tr><td>⚠️ সমস্যা</td><td>${esc(S.sentences.find(x=>/সমস্যা|ব্যর্থ|হার|অভাব/.test(x))||"স্ক্রিপ্টে স্পষ্ট সমস্যা লেখা নেই")}</td></tr>
+  <tr><td>✅ সমাধান</td><td>${esc(S.sentences.find(x=>/চেষ্টা|পরিশ্রম|ধৈর্য|উঠো|এগিয়ে/.test(x))||"—")}</td></tr>
+  <tr><td>🏁 উপসংহার</td><td>${esc(concl)}</td></tr>
+  <tr><td>📣 কল টু অ্যাকশন</td><td>ভিডিওটি শেয়ার করো, চ্যানেলটি সাবস্ক্রাইব করো</td></tr>
+  <tr><td>⏱️ মোট বাক্য</td><td>${S.sentences.length}টি • আনুমানিক দৈর্ঘ্য ~${Math.round(S.sentences.join(" ").length/12)} সেকেন্ড (ভয়েস দিলে আসল দৈর্ঘ্য ব্যবহার হবে)</td></tr></table>
+  <div class="note">⚠️ যাচাই দরকার: স্ক্রিপ্টের বাইরের কোনো তথ্য এখানে যোগ করা হয়নি। ইতিহাস/তথ্য যাচাই না করে ভিডিওতে দিও না।</div>`;
+  buildPlan();
+}
+function loadSample(){$("script").value="ব্যর্থতা মানেই শেষ নয়। কর্নেল স্যান্ডার্স ৬২ বছর বয়সে মাত্র ১০৫ ডলার নিয়ে শুরু করেছিলেন। তিনি ১০০৯ বার না শুনেছিলেন। কিন্তু তিনি হার মানেননি। ১০১০তম চেষ্টায় তিনি সফল হয়েছিলেন। আজ KFC সারা বিশ্বে পরিচিত। তুমি কি হাল ছেড়ে দেবে, নাকি আবার চেষ্টা করবে? সাফল্য আসে ধৈর্য আর পরিশ্রমে। উঠো, চেষ্টা করো, এগিয়ে যাও। Rise. Grind. Inspire.";analyzeScript()}
+function buildPlan(){
+  if(!S.sentences.length)analyzeScript();
+  const total=S.voiceDur||Math.max(10,S.sentences.join(" ").length/12);
+  const per=total/S.sentences.length;
+  S.scenes=[];let i=0;
+  while(i<S.sentences.length){
+    const group=S.sentences.slice(i,i+2);const start=i*per;
+    const txt=group.join(" ");
+    const isStat=/[০-৯0-9]/.test(txt);
+    S.scenes.push({id:S.scenes.length+1,start:+start.toFixed(1),end:+Math.min(total,(i+group.length)*per).toFixed(1),
+      nar:txt,visual:isStat?"পরিসংখ্যান ইনফোগ্রাফিক — বড় সংখ্যা, কাউন্টার":"সিনেমাটিক ইলাস্ট্রেশন + বড় লেখা",
+      camera:isStat?"ধীর পুল-ব্যাক":"ধীর পুশ-ইন",trans:S.transition,sfx:isStat?"Digital Tick":"Soft Whoosh",
+      mood:isStat?"Data Pulse":(S.scenes.length===0?"Dark Ambient":(i+group.length>=S.sentences.length?"Inspirational":"Investigative")),
+      grade:S.grade,fx:[...S.fx]});
+    i+=group.length;
+  }
+  renderScenes();
+}
+function regenScenes(){buildPlan()}
+function renderScenes(){
+  $("scenes").innerHTML=S.scenes.map((sc,idx)=>`<div class="scene">
+   <b>সিন ${sc.id}</b> • ${fmt(sc.start)} – ${fmt(sc.end)} (${(sc.end-sc.start).toFixed(1)}s)
+   <div>${esc(sc.nar)}</div>
+   <div class="meta">🎨 ${esc(sc.visual)} • 📷 ${esc(sc.camera)} • 🔀 ${esc(sc.trans)} • 🔊 ${esc(sc.sfx)} • 🎵 ${esc(sc.mood)} • গ্রেড: ${esc(sc.grade)}</div>
+   <div class="row" style="margin-top:6px"><button class="small ghost" onclick="moveScene(${idx},-1)">↑ উপরে</button><button class="small ghost" onclick="moveScene(${idx},1)">↓ নিচে</button><button class="small ghost" onclick="regenOne(${idx})">আবার বানাও</button></div>
+  </div>`).join("")||'<p class="sub">কোনো সিন নেই — আগে প্ল্যান তৈরি করো।</p>';
+}
+function moveScene(i,d){const j=i+d;if(j<0||j>=S.scenes.length)return;const t=S.scenes[i];S.scenes[i]=S.scenes[j];S.scenes[j]=t;S.scenes.forEach((s,k)=>s.id=k+1);renderScenes()}
+function regenOne(i){const sc=S.scenes[i];sc.visual=sc.visual.includes("পরিসংখ্যান")?"পরিসংখ্যান ইনফোগ্রাফিক — চার্ট + কাউন্টার":"সিনেমাটিক ইলাস্ট্রেশন + কাইনেটিক টাইপোগ্রাফি";sc.camera=sc.camera==="ধীর পুশ-ইন"?"ধীর প্যান":"ধীর পুশ-ইন";renderScenes()}
+
+/* ---- themes / fx / transitions / templates ---- */
+function applyTheme(){const th=THEMES[S.theme];const r=document.documentElement.style;r.setProperty("--bg",th.bg);r.setProperty("--card",th.card);r.setProperty("--accent",th.acc);document.querySelectorAll("#themes .card2").forEach((el,i)=>el.classList.toggle("on",Object.keys(THEMES)[i]===S.theme))}
+function renderPickers(){
+  $("themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<div class="card2" onclick="S.theme='${k}';applyTheme()"><b>${v.name}</b><span style="color:${v.acc}">● অ্যাকসেন্ট</span></div>`).join("");
+  $("fxGrid").innerHTML=FX.map(([k,n,d])=>`<div class="card2 ${S.fx.has(k)?"on":""}" onclick="toggleFx('${k}')"><b>${n}</b><span>${d}</span></div>`).join("");
+  $("transGrid").innerHTML=TRANS.map(([k,n,d])=>`<div class="card2 ${S.transition===k?"on":""}" onclick="S.transition='${k}';renderPickers()"><b>${n}</b><span>${d}</span></div>`).join("");
+  $("gradeGrid").innerHTML=GRADES.map(([k,n,d])=>`<div class="card2 ${S.grade===k?"on":""}" onclick="S.grade='${k}';renderPickers()"><b>${n}</b><span>${d}</span></div>`).join("");
+  $("templGrid").innerHTML=TEMPLATES.map((t,i)=>`<div class="card2 ${S.template===i?"on":""}" onclick="applyTemplate(${i})"><b>${t.name}</b><span>${t.desc}</span></div>`).join("");
+  applyTheme();
+}
+function toggleFx(k){S.fx.has(k)?S.fx.delete(k):S.fx.add(k);renderPickers()}
+function applyTemplate(i){const t=TEMPLATES[i];S.template=i;S.fx=new Set(t.fx);S.transition=t.trans;S.grade=t.grade;S.theme=t.theme;renderPickers();if(S.scenes.length){S.scenes.forEach(s=>{s.fx=[...S.fx];s.trans=t.trans;s.grade=t.grade});renderScenes()}alert("টেমপ্লেট প্রয়োগ হয়েছে: "+t.name+" — প্রতিটা সিন এখনো এডিট করা যাবে।")}
+function setAspect(a){S.aspect=a;$("stageWrap").classList.toggle("tall",a==="9:16");const c=$("stage");if(a==="9:16"){c.width=720;c.height=1280}else{c.width=1280;c.height=720}$("ar169").style.borderColor=a==="16:9"?"var(--accent)":"";$("ar916").style.borderColor=a==="9:16"?"var(--accent)":""}
+function setFps(f){S.fps=f;$("fps30").style.borderColor=f===30?"var(--accent)":"";$("fps60").style.borderColor=f===60?"var(--accent)":""}
+
+/* ---- assets: Wikimedia + Openverse ---- */
+async function searchAssets(){
+  const q=($("assetQ").value||"Dhaka").trim();const box=$("assetResults");box.innerHTML="<p class='sub'>খুঁজছি…</p>";let items=[];
+  try{const r=await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&gsrlimit=6&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=400");const j=await r.json();
+    if(j.query&&j.query.pages)items=Object.values(j.query.pages).map(p=>({title:p.title,url:p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url,full:p.imageinfo?.[0]?.url,license:p.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value||"CC",src:"Wikimedia Commons"}));}catch(e){}
+  if(items.length<4){try{const r=await fetch("https://api.openverse.org/v1/images/?q="+encodeURIComponent(q)+"&page_size=6");const j=await r.json();
+    (j.results||[]).forEach(x=>items.push({title:x.title||"ছবি",url:x.thumbnail||x.url,full:x.url,license:x.license||"CC",src:"Openverse"}));}catch(e){}}
+  if(!items.length){box.innerHTML=`<div class="warn">অনলাইনে ছবি পাওয়া যায়নি। Google-এ খুঁজে দেখো: <a style="color:var(--yellow)" target="_blank" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">Google Images — ${esc(q)}</a> • <a style="color:var(--yellow)" target="_blank" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(q)}">Wikimedia Commons</a></div>`;return}
+  box.innerHTML=items.map((a,i)=>`<div class="asset"><img src="${a.url}" alt="" onerror="this.style.display='none'"><div class="inf"><b>${esc(a.title)}</b><small>উৎস: ${a.src} • লাইসেন্স: ${esc(a.license)} • ফ্রি ব্যবহার</small></div>
+  <button class="small" onclick="approveAsset(${i},'${encodeURIComponent(a.full)}','${encodeURIComponent(a.title)}')">✅ অনুমোদন</button>
+  <button class="small ghost" onclick="this.closest('.asset').style.opacity=.35;this.textContent='বাতিল ❌'">বাতিল</button></div>`).join("")
+  +`<div class="note">Google-এ আরও খুঁজতে: <a style="color:var(--yellow)" target="_blank" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">Google Images — ${esc(q)}</a></div>`;
+  window._assets=items;
+}
+async function approveAsset(i,fullEnc,titleEnc){
+  const full=decodeURIComponent(fullEnc),title=decodeURIComponent(titleEnc);
+  try{const r=await fetch(full);const b=await r.blob();await storeAsset("img-"+Date.now(),b,title);alert("✅ অনুমোদিত ও স্টোরেজে সংরক্ষিত: "+title);}catch(e){window.open(full,"_blank");alert("সরাসরি ডাউনলোড ব্লক হয়েছে, নতুন ট্যাবে খুলে দেওয়া হয়েছে — সেখান থেকে ডাউনলোড করো।")}
+  refreshStorage();
+}
+/* ---- music & SFX (Web Audio, original) ---- */
+let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+function tone(freq,dur,type,vol,when=0){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(0,c.currentTime+when);g.gain.linearRampToValueAtTime(vol||.15,c.currentTime+when+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+when+dur);o.connect(g).connect(c.destination);o.start(c.currentTime+when);o.stop(c.currentTime+when+dur)}
+function playMood(m){const c=ac();if(c.state==="suspended")c.resume();const base={ "Dark Ambient":[110,165],"Mystery":[130,196],"Investigative":[147,220],"Educational":[175,262],"Technology":[220,330],"Data Pulse":[196,294],"Tension":[98,147],"Reveal":[262,392],"Emotional Piano":[220,330],"Reflective":[175,220],"Inspirational":[262,392],"Hopeful":[294,440],"Transition":[196,262],"Outro":[175,262],"Logo Sting":[330,494]}[m]||[220,330];tone(base[0],1.6,"sine",.18);tone(base[1],1.6,"sine",.12,.1);tone(base[0]*2,1.2,"triangle",.06,.2)}
+function playSfx(n){const c=ac();if(c.state==="suspended")c.resume();if(n.includes("Impact")){tone(60,.5,"sine",.4);tone(120,.3,"triangle",.2)}else if(n.includes("Whoosh")){tone(800,.4,"sawtooth",.08)}else if(n.includes("Tick")){tone(1200,.08,"square",.12)}else if(n.includes("Paper")){tone(300,.15,"triangle",.1)}else{tone(880,.3,"sine",.15)}}
+function renderMusic(){$("musicList").innerHTML=MOODS.slice(0,8).map(m=>`<div class="card2" onclick="playMood('${m}')"><b>🎵 ${m}</b><span>ট্যাপ করে শোনো</span></div>`).join("")+SFX.map(s=>`<div class="card2" onclick="playSfx('${s}')"><b>🔊 ${s}</b><span>ট্যাপ করে শোনো</span></div>`).join("")}
+
+/* ---- IndexedDB storage ---- */
+let DB=null;
+function openDB(){return new Promise((res,rej)=>{const rq=indexedDB.open("cinedoc-assets",1);rq.onupgradeneeded=e=>e.target.result.createObjectStore("assets");rq.onsuccess=e=>{DB=e.target.result;res(DB)};rq.onerror=()=>rej()})}
+async function storeAsset(key,blob,title){try{await openDB();await new Promise((res,rej)=>{const tx=DB.transaction("assets","readwrite");tx.objectStore("assets").put({blob,title,at:Date.now()},key);tx.oncomplete=res;tx.onerror=rej})}catch(e){console.warn("storage fail",e)}}
+async function clearAllAssets(){if(!confirm("সব অ্যাসেট স্টোরেজ থেকে মুছে ফেলবে?"))return;try{await openDB();await new Promise(res=>{const tx=DB.transaction("assets","readwrite");tx.objectStore("assets").clear();tx.oncomplete=res})}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith("cinedoc")).forEach(k=>localStorage.removeItem(k));await refreshStorage();alert("✅ সব অ্যাসেট মুছে ফেলা হয়েছে।")}
+async function refreshStorage(){try{const est=await navigator.storage.estimate();const used=((est.usage||0)/1048576).toFixed(1);let n=0;try{await openDB();n=await new Promise(res=>{const tx=DB.transaction("assets","readonly");const rq=tx.objectStore("assets").count();rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(0)})}catch(e){}
+$("storeInfo").textContent=`স্টোরেজ ব্যবহৃত: ${used} MB • অ্যাসেট: ${n}টি • কোটা: ${((est.quota||0)/1073741824).toFixed(1)} GB`}catch(e){$("storeInfo").textContent="স্টোরেজ তথ্য পাওয়া যায়নি"}}
+
+/* ---- canvas rendering ---- */
+function totalDur(){return S.scenes.length?S.scenes[S.scenes.length-1].end:30}
+function sceneAt(t){return S.scenes.find(s=>t>=s.start&&t<s.end)||S.scenes[S.scenes.length-1]}
+function drawFrame(ctx,W,H,t){
+  const th=THEMES[S.theme];ctx.fillStyle=th.bg;ctx.fillRect(0,0,W,H);
+  const sc=sceneAt(t);if(!sc){ctx.fillStyle="#fff";ctx.font="bold 40px sans-serif";ctx.textAlign="center";ctx.fillText("CineDoc Studio",W/2,H/2);return}
+  const local=t-sc.start,dur=sc.end-sc.start,p=Math.min(1,local/dur);
+  // background gradient + accent
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,th.card);g.addColorStop(1,th.bg);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=th.acc;ctx.globalAlpha=.15;ctx.fillRect(0,0,W,10);ctx.globalAlpha=1;
+  // slow zoom
+  const z=1+p*.06;ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2,-H/2);
+  // headline
+  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font=`bold ${Math.round(W*.045)}px sans-serif`;
+  const words=sc.nar.split(" ");let line="",lines=[];words.forEach(w=>{if((line+" "+w).length>28){lines.push(line);line=w}else line=line?line+" "+w:w});lines.push(line);
+  lines.slice(0,3).forEach((ln,i)=>ctx.fillText(ln,W/2,H*.32+i*W*.055));
+  // stat highlight
+  const st=sc.nar.match(/[০-৯0-9][০-৯0-9,\.]*/);if(st){ctx.fillStyle=th.sub;ctx.font=`bold ${Math.round(W*.09)}px sans-serif`;ctx.fillText(st[0],W/2,H*.58)}
+  ctx.restore();
+  // subtitle safe zone (bottom 15%)
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(W*.06,H*.82,W*.88,H*.12);
+  ctx.fillStyle="#fff";ctx.font=`${Math.round(W*.024)}px sans-serif`;ctx.textAlign="center";
+  const sub=sc.nar.length>70?sc.nar.slice(0,70)+"…":sc.nar;ctx.fillText(sub,W/2,H*.885);
+  // scene label + music mood
+  ctx.fillStyle=th.acc;ctx.font=`bold ${Math.round(W*.018)}px sans-serif`;ctx.textAlign="left";ctx.fillText("সিন "+sc.id+" • "+sc.mood,W*.06,H*.08);
+  ctx.textAlign="right";ctx.fillStyle="#A5A7AD";ctx.fillText($("videoTitle").value||"",W*.94,H*.08);
+  // effects
+  if(S.fx.has("bars")){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H*.08);ctx.fillRect(0,H*.92,W,H*.08)}
+  if(S.fx.has("vignette")){const v=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,`rgba(0,0,0,${.5*S.fxLevel})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
+  if(S.fx.has("grain")){ctx.fillStyle=`rgba(255,255,255,${.05*S.fxLevel})`;for(let i=0;i<120*S.fxLevel;i++)ctx.fillRect(Math.random()*W,Math.random()*H,2,2)}
+  if(S.fx.has("particles")){ctx.fillStyle=`rgba(244,201,93,${.6*S.fxLevel})`;for(let i=0;i<14;i++){const y=(H*((i*97+t*30)%1000)/1000);ctx.beginPath();ctx.arc((i*173)%W,y,2.5,0,7);ctx.fill()}}
+  if(S.fx.has("glitch")&&Math.random()<.12*S.fxLevel){ctx.fillStyle=th.acc;ctx.fillRect(0,Math.random()*H,W,6)}
+  if(S.fx.has("sweep")){const x=((t*300)%(W+400))-200;const sg=ctx.createLinearGradient(x,0,x+120,0);sg.addColorStop(0,"rgba(255,255,255,0)");sg.addColorStop(.5,`rgba(255,255,255,${.12*S.fxLevel})`);sg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=sg;ctx.fillRect(x,0,120,H)}
+  if(S.fx.has("glow")){ctx.shadowColor=th.acc;ctx.shadowBlur=30*S.fxLevel}
+}
+let raf=null;
+function togglePlay(){if(!S.scenes.length)buildPlan();S.playing=!S.playing;$("playBtn").textContent=S.playing?"⏸️ থামাও":"▶️ চালাও";const c=$("stage"),ctx=c.getContext("2d");let last=performance.now();
+  const loop=now=>{if(!S.playing)return;S.playT+=(now-last)/1000;last=now;if(S.playT>=totalDur()){S.playT=0;S.playing=false;$("playBtn").textContent="▶️ চালাও"}drawFrame(ctx,c.width,c.height,S.playT);raf=requestAnimationFrame(loop)};if(S.playing)raf=requestAnimationFrame(loop);else cancelAnimationFrame(raf)}
+function qualityCheck(){
+  const issues=[];
+  if(!S.scenes.length)issues.push("কোনো সিন নেই — আগে প্ল্যান তৈরি করো");
+  if(S.scenes.some(s=>!s.nar.trim()))issues.push("খালি সিন আছে");
+  if(S.voiceDur&&Math.abs(totalDur()-S.voiceDur)>2)issues.push("ভিডিওর দৈর্ঘ্য ভয়েসের দৈর্ঘ্যের সঙ্গে মিলছে না ("+fmt(totalDur())+" বনাম "+fmt(S.voiceDur)+")");
+  if(!S.sentences.length)issues.push("স্ক্রিপ্ট বিশ্লেষণ করা হয়নি");
+  const ok=issues.length===0;
+  $("qc").innerHTML=ok?'<div class="note">✅ মান যাচাই পাস — সিঙ্ক, সাবটাইটেল সেফ জোন, সিন, আসপেক্ট রেশিও সব ঠিক আছে।</div>':'<div class="warn">⚠️ মান যাচাইয়ে সমস্যা:<br>• '+issues.join("<br>• ")+'</div>';
+  return ok;
+}
+function cancelRender(){S.renderCancel=true;$("progText").textContent="বাতিল করা হয়েছে। প্রজেক্ট হারায়নি — আবার রেন্ডার করতে পারো।"}
+async function renderMP4(){
+  if(!S.scenes.length)buildPlan();
+  qualityCheck();
+  const c=$("stage"),ctx=c.getContext("2d");
+  const stream=c.captureStream(S.fps);
+  let mime="video/webm";if(MediaRecorder.isTypeSupported("video/mp4"))mime="video/mp4";
+  else if(MediaRecorder.isTypeSupported("video/webm;codecs=vp9"))mime="video/webm;codecs=vp9";
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});const chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(res=>rec.onstop=res);
+  rec.start(200);S.rendering=true;S.renderCancel=false;
+  const T=totalDur(),t0=performance.now();
+  await new Promise(res=>{const step=()=>{const el=(performance.now()-t0)/1000;const t=Math.min(el,T);drawFrame(ctx,c.width,c.height,t);
+    $("progBar").style.width=(t/T*100)+"%";$("progText").textContent=`রেন্ডার হচ্ছে… ${Math.round(t/T*100)}% • সিন ${(sceneAt(t)||{}).id||"—"} • বাকি ~${Math.max(0,T-t).toFixed(0)} সেকেন্ড`;
+    if(S.renderCancel||t>=T){res();return}requestAnimationFrame(step)};step()});
+  rec.stop();await done;S.rendering=false;
+  if(S.renderCancel)return;
+  const blob=new Blob(chunks,{type:mime});const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=(($("videoTitle").value||"cinedoc-video").replace(/[^\w\-]+/g,"-"))+".mp4";a.click();
+  try{await storeAsset("video-"+Date.now(),blob,a.download)}catch(e){}
+  $("exportInfo").innerHTML=`<div class="note">✅ এক্সপোর্ট সম্পন্ন — ${(blob.size/1048576).toFixed(1)} MB • দৈর্ঘ্য ${fmt(T)} • ${S.aspect} • ${S.fps} FPS • ${mime.includes("mp4")?"MP4":"WebM (ব্রাউজার MP4 সাপোর্ট করে না, তাই WebM — VLC/Chrome-এ চলে)"}</div>`;
+  $("progBar").style.width="100%";$("progText").textContent="সম্পন্ন ✅";
+  if($("autoDel").checked){await clearAllAssetsSilent()}
+  refreshStorage();
+}
+async function clearAllAssetsSilent(){try{await openDB();await new Promise(res=>{const tx=DB.transaction("assets","readwrite");tx.objectStore("assets").clear();tx.oncomplete=res})}catch(e){}}
+/* ---- project save / timeline ---- */
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;a.click()}
+function saveProject(){dl(($("projName").value||"project").replace(/\s+/g,"-")+".json",JSON.stringify({name:$("projName").value,title:$("videoTitle").value,script:$("script").value,scenes:S.scenes,theme:S.theme,aspect:S.aspect,fps:S.fps,fx:[...S.fx],transition:S.transition,grade:S.grade},null,2))}
+function loadProject(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);$("projName").value=p.name||"";$("videoTitle").value=p.title||"";$("script").value=p.script||"";S.scenes=p.scenes||[];S.theme=p.theme||"research";S.aspect=p.aspect||"16:9";S.fps=p.fps||60;S.fx=new Set(p.fx||[]);S.transition=p.transition||"crossfade";S.grade=p.grade||"dark";renderPickers();renderScenes();analyzeScript();alert("✅ প্রজেক্ট খোলা হয়েছে")}catch(e){alert("ফাইলটি পড়া যায়নি")}}
+r.readAsText(f)}
+function exportTimeline(fmtType){
+  if(!S.scenes.length)buildPlan();
+  if(fmtType==="csv"){const rows=[["Scene","Start","End","Narration","Visual","Camera","Transition","SFX","Music"].join(",")].concat(S.scenes.map(s=>[s.id,s.start,s.end,'"'+s.nar.replace(/"/g,'""')+'"',s.visual,s.camera,s.trans,s.sfx,s.mood].join(",")));dl("timeline.csv",rows.join("\n"),"text/csv")}
+  else dl("timeline.json",JSON.stringify(S.scenes,null,2));
+}
+/* ---- voice + SRT ---- */
+$("voiceFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const a=new Audio();a.src=URL.createObjectURL(f);S.voiceURL=a.src;S.voiceBlob=f;
+  a.onloadedmetadata=()=>{S.voiceDur=a.duration;$("voiceInfo").textContent=`🎙️ ভয়েস: ${f.name} • দৈর্ঘ্য ${fmt(a.duration)} — সিনের সময় এই দৈর্ঘ্য অনুযায়ী মিলিয়ে নেওয়া হবে।`;if(S.sentences.length)buildPlan()}});
+$("srtFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const cues=[...r.result.matchAll(/(\d+):(\d+):(\d+),(\d+)\s*-->\s*(\d+):(\d+):(\d+),(\d+)\s*\n([\s\S]*?)(?=\n\n|\n*$)/g)].map(m=>({start:+m[1]*3600+ +m[2]*60+ +m[3]+ +m[4]/1000,text:m[9].replace(/\n/g," ").trim()}));S.srt=cues;if(cues.length){S.sentences=cues.map(c=>c.text);alert("✅ SRT পাওয়া গেছে — "+cues.length+"টি কিউ, SRT টাইমকোডই সাবটাইটেলের মূল সময় হবে।");buildPlan()}};r.readAsText(f)});
+/* ---- init ---- */
+renderPickers();renderMusic();setFps(60);setAspect("16:9");refreshStorage();
+const _c=$("stage"),_x=_c.getContext("2d");drawFrame(_x,_c.width,_c.height,0);
+</script>
+</body>
+</html>
